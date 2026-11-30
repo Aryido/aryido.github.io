@@ -8,7 +8,7 @@ date: 2022-10-03T21:54:34+08:00
 thumbnailImage: /images/leetcode/logo.jpg
 
 categories:
-  - leetCode
+  - leetcode
 
 tags:
   - linked-list
