@@ -26,7 +26,7 @@ reward: false
 > Leetcode 幾個數字題 [15](https://aryido.github.io/posts/leetcode/leetcode15/)、[16](https://aryido.github.io/posts/leetcode/leetcode16/)、[18](https://leetcode.com/problems/4sum/description/)，基本上套路都是一樣的，可以一起複習，重點仍然是 :
 >
 > 1. 排序 array
-> 2. 避免紀錄重複項
+> 2. 注意重複項
 >
 > 由於可以預期 ~~還會出 5 Sum...~~ 之類的，本題主要是引出「來想一種 KSum 的解法」，通用任意的數位。
 
@@ -40,7 +40,7 @@ reward: false
 
 - Constraints: `-10^9 <= nums[i] <= 10^9` 數字是十億級別，故在 Java 中會遇到超過 int 上限而發生**溢位(arithmetic overflow)**，進而導致錯誤。這裡簡單轉成 long 型相加來解決。
 
-- **unique quadruplets**，解決方式一樣可以使用 while 寫法來去除重複答案
+- **unique quadruplets**，解決方式可以使用 while 寫法或者 set 來去除重複答案
 
 # 解答
 
@@ -90,51 +90,52 @@ class Solution {
 特別看下 _for loop_ 的終止條件，因為從圖像上去思考的話，在 _j_、 _k_、 _l_ 到達最尾端時，剛剛好佔了三格。所以 _i_ 最多只需要到*倒數第四格*，也就是不超過 `nums.length - 3`。
 基本上以此模板，可以推論 N SUM 的話，_for loop_ 的終止條件: `nums.length - 3`
 
-接下來附上 python 的解法：
+接下來附上 python 的解法，這邊使用 set 來去除重複：
+
 ```python
 class Solution:
     def fourSum(self, nums: List[int], target: int) -> List[List[int]]:
         n = len(nums)
         nums.sort()
-        ans = []
+        res = set()
 
         for i in range(n - 3):
-        	if nums[i] * 4 > target:
+            if nums[i] * 4 > target:
                 break
 
-            if i > 0 and nums[i] == nums[i - 1]:
-                continue
-
             for j in range(i + 1, n - 2):
-                if j > i + 1 and nums[j] == nums[j - 1]:
-                    continue
-
                 k, l = j + 1, n - 1
 
                 while k < l:
                     cur = nums[i] + nums[j] + nums[k] + nums[l]
 
                     if cur == target:
-                        ans.append([nums[i], nums[j], nums[k], nums[l]])
+                        res.add((nums[i], nums[j], nums[k], nums[l]))
                         k += 1
                         l -= 1
-
-                        while k < l and nums[k] == nums[k - 1]:
-                            k += 1
-                        while k < l and nums[l] == nums[l + 1]:
-                            l -= 1
-
                     elif cur < target:
                         k += 1
-                        while k < l and nums[k] == nums[k - 1]:
-                            k += 1
                     else:
                         l -= 1
-                        while k < l and nums[l] == nums[l + 1]:
-                            l -= 1
 
-        return ans
+        return [list(t) for t in res]
 ```
+一些小注意的地方：
+- 使用了 `set()` 來去除重複。 資料加入 set 要用 `add` ； 資料加入 list 用 `append`
+- `cannot use 'list' as a set element (unhashable type: 'list')`， 一般來說解法常改成 tuple 傳入 set 裡面
+- list 轉 tuple  ; tuple 轉 list ，有哪些方式呢
+    ```python
+    lst = [1, 2, 3]
+
+    tuple(lst)                  # (1, 2, 3)  ← 最推薦
+    (*lst,)                     # (1, 2, 3)  結尾逗號不能省
+    tuple(x for x in lst)       # (1, 2, 3)  適合邊轉邊處理
+    t = (1, 2, 3)
+
+    list(t)                     # [1, 2, 3]  ← 最推薦
+    [*t]                        # [1, 2, 3]  不需要逗號
+    [x for x in t]              # [1, 2, 3]  適合邊轉邊處理
+    ```
 
 ---
 
@@ -156,14 +157,13 @@ class Solution:
 通過之前的題目，可以得出對於 KSum 來說，就是要固定 K-2 的個 index，剩下兩個 index 藉由排序過後的 nums 來進行雙指標選擇。
 如果要進一步寫出通用解法，就不能手動加 K-2 個 for 迴圈了，另一個思路就是用遞歸來做 :
 
-
 ```python
 class Solution:
     def fourSum(self, nums: List[int], target: int) -> List[List[int]]:
         nums.sort()
         data = self.k_sum(nums, target, 0, 4)
         return [list(t) for t in set(map(tuple, data))]
-    
+
     def k_sum(self, nums: List[int], target: int, index: int, k: int)-> List[List[int]]:
         result = []
         n = len(nums)
@@ -171,22 +171,22 @@ class Solution:
 		# 不夠取 k 個數
         if index >= n:
             return result
-        
+
 		# 最小值都太大，或最大值都太小，就不用再算了
         if nums[index] * k > target or nums[-1] * k < target:
             return result
-        
+
         if k == 2:
             return self.two_sum(nums, target, index)
-        
+
         for i in range(index, n  - k + 1):
             if i > index and nums[i] == nums[i - 1]:
                 continue
-			
+
 			# 固定 nums[i]，剩下做 k-1 Sum
             for arr in self.k_sum(nums, target - nums[i], i + 1, k - 1):
                 result.append([nums[i]] + arr)
-                
+
         return result
 
 
@@ -216,7 +216,7 @@ class Solution:
                 l -= 1
                 while k < l and nums[l] == nums[l + 1]:
                     l -= 1
-        
+
         return result
 ```
 
@@ -228,20 +228,20 @@ class Solution:
         nums.sort()
         data = self.k_sum(nums, target, 0, 4)
         return [list(t) for t in set(map(tuple, data))]
-    
+
     def k_sum(self, nums: List[int], target: int, index: int, k: int)-> List[List[int]]:
         result = []
         n = len(nums)
 
         if k == 2:
             return self.two_sum(nums, target, index)
-        
+
         for i in range(index, n  - k + 1):
-            
+
 			# 固定 nums[i]，剩下做 k-1 Sum
             for arr in self.k_sum(nums, target - nums[i], i + 1, k - 1):
                 result.append([nums[i]] + arr)
-                
+
         return result
 
     def two_sum(self, nums: List[int], target: int, index: int) -> List[List[int]]:
@@ -260,30 +260,30 @@ class Solution:
                 k += 1
             else:
                 l -= 1
-        
+
         return result
 ```
 
 {{< alert warning >}}
 簡單跑幾次測試，大概是
-- 666 ms 
+
+- 666 ms
 - 20 ms
 
 有沒有跳過一些步驟來加速還是差蠻多的
 {{< /alert >}}
 
-
 ---
 
 # 時間空間複雜度
 
-### 時間複雜度: `O(N^(k-1)), k=4` 
+### 時間複雜度: `O(N^(k-1)), k=4`
 
 - nums 排序的時間複雜度為 `O(NlogN)`。
 - 遞迴關係：
-	- 2Sum 用雙指針是 `O(N)`
-	- 3Sum 固定一個 index，下降維度變成 2Sum，所以是 `O(N*N)=O(N^2)`
-	- 4Sum 固定一個 index，下降維度變成 3Sum，所以是 `O(N*N^2)=O(N^3)`
+  - 2Sum 用雙指針是 `O(N)`
+  - 3Sum 固定一個 index，下降維度變成 2Sum，所以是 `O(N*N)=O(N^2)`
+  - 4Sum 固定一個 index，下降維度變成 3Sum，所以是 `O(N*N^2)=O(N^3)`
 
 kSum 的時間複雜度是 `O(N^(k-1))`
 
