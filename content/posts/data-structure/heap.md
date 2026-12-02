@@ -20,11 +20,11 @@ reward: false
 ---
 
 <!--BODY-->
-> Heap 的定義是「 父節點和子節點之間滿足固定大小關係的 Tree 」，當所有父節點都**大於**其子節點時，就稱其為「Max Heap」; 當所有父節點都**小於**其子節點時，就稱其為「Min Heap」，[附上一個 Heap 圖參考連結](https://www.geeksforgeeks.org/dsa/heap-data-structure/)。 Heap 本身定義上**只關心節點之間的順序規則**，所以可以有很多種類例如： d-ary heap、binomial heap、Fibonacci heap 等等，但很多時候教材講的 Heap，其實默認會是 complete binary heap ，也就是除了滿足 heap property 還滿足了：
+> Heap 的定義是「 父節點和子節點之間滿足固定大小關係的 Tree 」，當所有父節點都**大於**其子節點時，就稱其為「Max Heap」; 當所有父節點都**小於**其子節點時，就稱其為「Min Heap」，[附上一個 Heap 圖參考連結](https://www.geeksforgeeks.org/dsa/heap-data-structure/)。 Heap 本身定義上**只關心節點之間的順序規則**，所以可以有很多種類例如： binomial heap、Fibonacci heap 等等，但很多時候教材講的 Heap，其實默認會是 complete binary heap ，也就是除了滿足 heap property 還滿足了：
 > - **complete**: 代表同一階層要由左到右排列，不能跳過
 > - **binary**: 每個 node 最多只能有兩個 child
 > 
-> Heap 常被作為 Priority Queue 的實作方式，且在一些圖論(例如 Dijkstra)或排序(Heap sort)的演算法中扮演極其重要的地位。
+> **Heap 常被作為 Priority Queue 的實作方式**，且在一些圖論(例如 Dijkstra)或排序(Heap sort)的演算法中扮演極其重要的地位。
 <!--more-->
 
 ---
@@ -95,7 +95,9 @@ heapq.heapify(nums) 會直接原地修改 nums，回傳值是 None
     {{< alert danger >}}
 heapreplace 的回傳值可能會大於要加入的 item ，這點要特別注意
 {{< /alert >}}
-  
+
+- 特別注意 `heap` 是有比較大小的概念，所以 heap 內存入的東西，要注意實現 comparator，[可參考 leetcode23](https://aryido.github.io/posts/leetcode/leetcode23/)，特別注意一下 Python 使用 tuple 的比較大小機制，預設是會按照 index 順序比較，這是個 trick !
+
 Priority Queue 最好的運用的時機，是要針對一組流數據，沒有固定長度的資料群中找出最小值(或最大值) ; 如果資料不會變動，那用排序就足夠，也就是：
 - **Online** Algorithm（using Heap）：
     針對 stream data，可以隨時根據需求 scalable
@@ -152,7 +154,12 @@ def service_time(n, m, time_list):
     - `ans` 更新成 5 ; 店員新的忙碌結束時間放回 heap，heap 變成： `[4, 5]`
 
 - 第 2 輪
-    - heap 最後變成 `[5, 5]`，意思是兩位店員都會在第 5 分鐘空下來
+    - 目前顧客需要 1 分鐘，`t = 1`
+    - 目前 heap: `[4, 5]`
+    - 最早空下來的店員，`heapq.heappop(heap)` 是 4，表示這位店員在第 4 分鐘空出來
+    - `finish = earliest + t = 4 + 2 = 5`
+    - `ans` 維持 5 沒變
+    - 店員新的忙碌結束時間放回 heap，heap 變成： `[5, 5]`，意思是兩位店員都會在第 5 分鐘空下來
 
 - 第 3 輪
     - 目前顧客需要 `t = 5` 分鐘時間 ; 目前 heap `[5, 5]`，代表 `earliest = 5`

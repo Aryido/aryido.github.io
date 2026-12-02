@@ -47,12 +47,12 @@ reward: false
 
 接下來開始對 heap 做 while 循環
 - 把 poll 出來的元素加入解答 linked-list 中
-- **再來把 poll 出來元素的 next 再加回 hea- p 中**(這邊很重要的是，有新的 Node 加入 heap 就會自動排好序了)
+- **再來把 poll 出來元素的 next 再加回 heap 中**(這邊很重要的是，有新的 Node 加入 heap 就會自動排好序了)
 
 以此類推，直到 heap 中沒有元素了。此時 k 個linked-list 就合併為了一個新的大 linked-list，再返回首節點即可。
 
 {{< alert warning >}}
-特別注意 java 中， PriorityQueue 的 comparator 寫法，ListNode 是物件，故 PriorityQueue 一定需要 comparator
+特別注意 java 中， PriorityQueue 的 comparator 寫法。由於 ListNode 是物件，故 PriorityQueue 一定需要 comparator
 {{< /alert >}}
 
 {{< alert info >}}
@@ -86,19 +86,21 @@ class Solution {
 			heap.offer( listNode );
 		}
 
-		ListNode fakeNode = new ListNode();
-		ListNode curr = fakeNode;
+		ListNode dummy = new ListNode();
+		ListNode curr = dummy;
 		while (!heap.isEmpty()) {
 			ListNode node = heap.poll();
 			curr.next = node;
 			curr = curr.next;
 
-			if ( node.next != null ) {
-				heap.offer( node.next );
+      ListNode newNode = node.next;
+
+			if ( newNode != null ) {
+				heap.offer( newNode );
 			}
 		}
 
-		return fakeNode.next;
+		return dummy.next;
 	}
 }
 ```
@@ -148,14 +150,14 @@ class Solution:
             cur.next = node
             cur = cur.next
 
-            if node.next:
-                node = node.next
-                heapq.heappush(heap, (node.val, i, node))
+            new_node = node.next
+            if new_node:
+                heapq.heappush(heap, (new_node.val, i, new_node))
         
         return dummy.next
 ```
 {{< alert success >}}
-看完 code 不難發現寫成 `(node.val, i, node)` 非常好用，前面的 `node.val` 和 `i` 用來比較大小決定順序，後面的 `node` 用來儲存資訊
+看完 code 不難發現寫成 `(new_node.val, i, new_node)` 非常好用，前面的 `node.val` 和 `i` 用來比較大小決定順序，後面的 `node` 用來儲存資訊
 
 {{< /alert >}}
 
@@ -163,17 +165,17 @@ class Solution:
 
 ### 時間空間複雜度
 
-假設 k linked-lists 中，總共有 N 個資料元素
+假設 K linked-lists 中，總共有 N 個資料元素
 
-##### 時間複雜度: `O(Nlogk)`
+##### 時間複雜度: `O(NlogK)`
 
 - 遍歷所有資料需 `O(N)`
-  - 每次插入資料到 heap 中，因為有 k 個要排序，所以花費 `O(logk)` 時間
+  - 每次插入資料到 heap 中，因為有 K 個要排序，所以花費 `O(logK)` 時間
   - 同時從 heap Pop 出資料 `O(1)`
 
-故總共 `O(Nlogk)`
+故總共 `O(NlogK)`
 
-##### 空間複雜度：`O(k)`
+##### 空間複雜度：`O(K)`
 
 針對 heap 的空間配置，會放入 K 個 Node
 
