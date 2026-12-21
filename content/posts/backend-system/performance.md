@@ -5,7 +5,7 @@ author: Aryido
 
 date: 2026-06-15T17:11:38+08:00
 
-thumbnailImage: "/images/backend-system/system-design/latency/logo.jpg"
+thumbnailImage: "/images/backend-system/system-design/performance/logo.jpg"
 
 categories:
   - backend-system
@@ -32,12 +32,27 @@ Latency: 指「**請求進到系統到系統回應的這段時間**」，延遲�
 - 處理延遲 Processing Delay : 在 server 內真正被處理
 - 回應延遲 Response Delay : 回傳又會再有網路傳輸的時間
 
-在衡量 Latency 時，盡量**不要單單只有使用平均時間**來衡量，因為平均數容易受到極端值影響。最好是附上**中位數**與**百分位**來一起衡量。
-- **中位數 (俗稱 p50)** 是 200 毫秒，就代表有一半的請求超過 200 毫秒才完成回應
-- 如果**第 95 百分位 (俗稱 p95)** 是 1.5 秒，就能夠看出有 5% 的請求超過 1.5 秒才獲得回應。
+在衡量 Latency 時，只專注**平均時間**一定是錯誤的，反而要特別注意「長尾」和「P99」部分，可以把所有請求的耗時攤開成一張分布圖來觀察：
+{{< image classes="fancybox fig-100" src="/images/backend-system/system-design/performance/distribution.jpg" >}}
+
+衡量最好是附上**中位數**與**百分位**來一起衡量，用不同顏色分成 P50、P95、P99，上圖說明如下:
+- 平均時間是 `50ms`
+- **中位數 (俗稱 p50)** 在最左邊的綠色藍色交界，看圖知道比 `50ms` 小，目測 `35ms` 。以 SRE 角度來看，得到的資訊是有一半的請求超過 35 毫秒才完成回應（風險預測角度
+- **第 95 百分位 (俗稱 p95)** 是 `150ms` ; 而最慢的那 `1%` 有高達 `230ms`
 {{< alert warning >}}
 對於使用者千萬量級以上軟體系統，即使 5% 也超過 50 萬，數量上相當可觀，稱 Tail Latency Problem ，故用百分位數就能讓軟體團隊去照顧到後面這一塊
 {{< /alert >}}
+
+在真實世界上，Latency 還會更長，因為食物上還有垃圾回收、磁碟寫入、網路偶爾掉封包，都會讓極少數請求突然停頓。假設一台伺服器有 `99%` 的請求只要 `10ms`，只有 `1%` 花一秒鐘，算一下平均值 :
+
+> `(99*10ms + 1*1000ms)/100 = 19.9ms`
+
+大概只有二十毫秒，看起來沒什麼問題呀～～！ 但 [2013 年 Google 的 Jeff Dean 和 Luiz Barroso 發表了一篇論文 「The Tail at Scale」](https://research.google/pubs/the-tail-at-scale/)，在現代大型系統裡，常常要同時向幾一百台伺服器推送拿取資料，且必須等最慢的那台回覆才算完成。 單台伺服器不踩雷的機率是 `99%`，但要 100 台同時都不踩雷的機率是 `(0.99)^100 ~= 0.366`，換句話說，高達 `63%` 使用者請求，都會碰到一秒鐘的長尾停頓。
+
+{{< alert warning >}}
+單機上微不足道的 `1%`，放進分散式系統裡，可能瞬間變成超過六成使用者的日常卡頓，所以看 p95、p99 也是非常重要的
+{{< /alert >}}
+
 
 測量延遲常用的 APM (Application Performance Monitoring) 工具：
 - 直接 Ping： 向伺服器發送資料包並測量往返時間(Round Trip Time RTT)
@@ -90,7 +105,7 @@ Throughput: 指某個系統每秒鐘能處理多少請求或資料，理想上�
 
 這種做法會必定會導致比較高的 Latency ，常見解決方式是引入 Caching ，**事先存好**要展示給每個使用者的 Timeline，這樣 Timeline Service 就可以直接透過 query cache 找到 Timeline 回傳給這個 user。那更新 cache 當中的 Timeline 時機在何時呢？**會在發布新貼文的時候來更新**，這個組件就稱爲「**FanOut service**」
 
-{{< image classes="fancybox fig-100" src="/images/backend-system/system-design/latency/home-timeline.jpg" >}}
+{{< image classes="fancybox fig-100" src="/images/backend-system/system-design/performance/home-timeline.jpg" >}}
 
 比如說有一個 User 在 12 點的時候發布了一貼文，觸發 FanOut Service 把一個 Event 傳到 queue 內，然後 pool 內的 worker 會 Async 處理 Task，任務是更新 user 它的每個 follower 的 Timeline Cache，而 Worker Pool 裡面的 Worker 數量可以根據 Message Queue 的積壓情況去動態去調整。
 ```mermaid
@@ -135,3 +150,5 @@ FanOut service 雖然有兩種模式 **Push Mode** 和**Pull Mode**，但在實�
 
 - [系统设计面试 How to Design Twitter - System Design EP1 花花酱](https://www.youtube.com/watch?v=wqSnp49gGbg&list=PLS1xNNEa7rdzbw4bbuU0jTSFsgvRCfpqu&index=13)
 
+
+- [【System Design】從100人到百萬人，為什麼伺服器還沒滿載就先崩潰？](https://www.youtube.com/watch?v=x-JZ9uS_STc&list=PLI2yZSCtieJA&index=1&t=409s)

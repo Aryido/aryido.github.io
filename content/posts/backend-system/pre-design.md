@@ -17,7 +17,7 @@ reward: false
 
 <!--BODY-->
 > 在做 System Design 時，可以有幾個階段來協助思考，分別是：
-> - 釐清探索需求 **Requirement**，其中有還有分**功能需求** 和 **非功能需求** 
+> - 釐清探索需求 **Requirement**，其中有還有分**功能需求**和**非功能需求** 
 > - 架構 **High-Level Architecture Design**
 > - **Detail Deep dive**
 >  
@@ -42,18 +42,19 @@ reward: false
 可用性與一致性(Availability vs Consistency)，這邊可以參考 [CAP theorem](https://www.youtube.com/watch?v=vVDhlwXdVb8)，在分散式電腦系統中，網路保證不穩定，因此一定會有分區容錯 Partition Tolerance，故需要在軟體層面上權衡 Consistency 和 Availability。
 {{< /alert >}}
 
-給初步的 **High-Level Architecture Design** 系統架構，先依照「**資料流**」把會用到的相關元件展示出來，思考每一個部件優缺點，並概略把流程串起來 ; 與此相對的是 **Low-Level Architecture Design**，針對一個主題來 **Detail Deep dive**，更深入的講述要用的工具、算法、資料結構、框架，流程上資料怎麼進入、儲存、處理、輸出格式等等
+Functional Requirement 的釐清比較偏向產品經理，對於產品功能和定位的確認。「功能性需求」決定產品的出現，但幾乎沒有任何一套網路服務，是因為做不出 Functional Requirement 而失敗的 ; 非功能性需求才真正決定這套系統的架構長什麼樣子，決定系統設計複雜度的通常來自 Non-functional Requirements。
 
 {{< image classes="fancybox fig-100" src="/images/backend-system/system-design/hld-lld.jpg" >}}
 
-系統設計從職能分工上也會分成：
+初步給的 **High-Level Architecture Design** 系統架構，可先依照「**資料流**」把會用到的相關元件展示出來，思考每一個部件優缺點，並概略把流程串起來 ; 與此相對的是 **Low-Level Architecture Design**，針對一個主題來 **Detail Deep dive**，更深入的講述要用的工具、算法、資料結構、框架，流程上資料怎麼進入、儲存、處理、輸出格式等等。系統設計從職能分工上也會分成：
 - 前端系統設計
 - 後端系統設計
 
 兩者會有重疊的部分，但又有其專門的地方。例如有一些前端才會要特別側重的點 : UI呈現、使用體驗、無障礙化 (a11y)、國際化 (i18n)等等，可以參考 [The Elements of UI Engineering](https://overreacted.io/the-elements-of-ui-engineering/) ，這些主題對前端工程師重要，但一般通用系統設計就比較不會問到這類問題。
 
 對於後端系統設計則主要包括 Horizontal scaling、Caching、Load balancing、Database replication/sharding 、非同步、避免單點故障、監控，甚至是和省錢相關的「節約架構 (The Frugal Architect)」等等，還需要分析 high-level trade-offs。
-  
+
+
 ---
 
 # 系統設計模板類
@@ -157,3 +158,5 @@ reward: false
 - [九分鐘略懂系統設計面試](https://www.youtube.com/watch?v=Y93BGebBwEE)
 
 - [系統設計入門](https://github.com/donnemartin/system-design-primer/blob/master/README-zh-TW.md)
+
+- [Learn System Design 學習系統設計](https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube)
