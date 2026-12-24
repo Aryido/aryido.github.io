@@ -287,6 +287,13 @@ val result = OrderDetail(salesOrder, t.t1, t.t2, t.t3)
 
 當資料快存滿的時候，會需要去增加新的 Shards ，這個問題是說「分片的數量可能會改變」故要注意該怎麼樣去添加或移除這些分片。 -->
 
+### 「擴展性Scalability」 VS 「成本Cost」
+無論是垂直擴展還是水平擴展，系統一放大除了本身成本上升之外，網路傳輸往往比儲存更燒錢。以[ AWS 美國東部（us-east-1）的公開定價](https://aws.amazon.com/tw/s3/pricing/)來看：
+- 把 1 GB 資料存在 S3 Standard 一個月 ，0.023 美元
+- 把 1 GB 資料從雲端傳回網際網路一次，對外傳輸費就要 0.09 美元
+
+
+
 ---
 
 ### 參考資料

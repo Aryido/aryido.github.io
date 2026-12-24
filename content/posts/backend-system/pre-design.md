@@ -46,18 +46,24 @@ Functional Requirement 的釐清比較偏向產品經理，對於產品功能和
 
 {{< image classes="fancybox fig-100" src="/images/backend-system/system-design/hld-lld.jpg" >}}
 
-初步給的 **High-Level Architecture Design** 系統架構，可先依照「**資料流**」把會用到的相關元件展示出來，思考每一個部件優缺點，並概略把流程串起來 ; 與此相對的是 **Low-Level Architecture Design**，針對一個主題來 **Detail Deep dive**，更深入的講述要用的工具、算法、資料結構、框架，流程上資料怎麼進入、儲存、處理、輸出格式等等。系統設計從職能分工上也會分成：
+初步給的 **High-Level Architecture Design** 系統架構，可先依照「**資料流**」把會用到的相關元件展示出來，思考每一個部件優缺點，並概略把流程串起來 ; 與此相對的是 **Low-Level Architecture Design**，針對一個主題來 **Detail Deep dive**，更深入的講述要用的工具、算法、資料結構、框架，流程上資料怎麼進入、儲存、處理、輸出格式等等。這裡也經常討論 :
+
+- 若對架構施加壓力，最先撞牆的瓶頸。再來就是針對瓶頸去做解決辦法如：快取、分片、佇列等等
+- 需討論故障與安全，例如假設硬碟壞了、網路斷掉、網路攻擊，需如何補救、甚至避免情況發生
+
+檢視每一次取捨的代價，來完善系統。
+
+---
+
+# 系統設計模板類
+
+系統設計從職能分工上也會分成：
 - 前端系統設計
 - 後端系統設計
 
 兩者會有重疊的部分，但又有其專門的地方。例如有一些前端才會要特別側重的點 : UI呈現、使用體驗、無障礙化 (a11y)、國際化 (i18n)等等，可以參考 [The Elements of UI Engineering](https://overreacted.io/the-elements-of-ui-engineering/) ，這些主題對前端工程師重要，但一般通用系統設計就比較不會問到這類問題。
 
 對於後端系統設計則主要包括 Horizontal scaling、Caching、Load balancing、Database replication/sharding 、非同步、避免單點故障、監控，甚至是和省錢相關的「節約架構 (The Frugal Architect)」等等，還需要分析 high-level trade-offs。
-
-
----
-
-# 系統設計模板類
 
 系統設計常見的型態，整理之後大概可以分成以下類型，下面的分類是以「產品型態」或「功能 module 」做基本切分。而在一個 App 中，功能是可以有以下的許多個 module 綜合的，且因為許多 module 是完全不同的性質，故「Non-Functional Requirement」的側重點也會很不一樣。
 

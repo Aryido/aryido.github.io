@@ -43,16 +43,15 @@ Latency: 指「**請求進到系統到系統回應的這段時間**」，延遲�
 對於使用者千萬量級以上軟體系統，即使 5% 也超過 50 萬，數量上相當可觀，稱 Tail Latency Problem ，故用百分位數就能讓軟體團隊去照顧到後面這一塊
 {{< /alert >}}
 
-在真實世界上，Latency 還會更長，因為食物上還有垃圾回收、磁碟寫入、網路偶爾掉封包，都會讓極少數請求突然停頓。假設一台伺服器有 `99%` 的請求只要 `10ms`，只有 `1%` 花一秒鐘，算一下平均值 :
+在真實世界上，Latency 還會更長，因為實際程式還會執行垃圾回收、等待磁碟寫入、網路偶爾掉封包需重送，這些都會讓數請求要耗費到更多時間。假設一台伺服器有 `99%` 的請求只要 `10ms`，只有 `1%` 花一秒鐘，算一下平均值 :
 
 > `(99*10ms + 1*1000ms)/100 = 19.9ms`
 
-大概只有二十毫秒，看起來沒什麼問題呀～～！ 但 [2013 年 Google 的 Jeff Dean 和 Luiz Barroso 發表了一篇論文 「The Tail at Scale」](https://research.google/pubs/the-tail-at-scale/)，在現代大型系統裡，常常要同時向幾一百台伺服器推送拿取資料，且必須等最慢的那台回覆才算完成。 單台伺服器不踩雷的機率是 `99%`，但要 100 台同時都不踩雷的機率是 `(0.99)^100 ~= 0.366`，換句話說，高達 `63%` 使用者請求，都會碰到一秒鐘的長尾停頓。
+整體看起來平均大概只有二十毫秒，看起來沒什麼問題呀～～！ 但 [2013 年 Google 的 Jeff Dean 和 Luiz Barroso 發表了一篇論文 「The Tail at Scale」](https://research.google/pubs/the-tail-at-scale/)，在現代大型系統裡，常常要同時向幾一百台伺服器推送拿取資料，且有時必須等最慢的那台回覆才算完成。 單台伺服器不踩雷的機率是 `99%`，但要 100 台同時都不踩雷的機率是 `(0.99)^100 ~= 0.366`，換句話說，高達 `63%` 使用者請求，都會碰到一秒鐘的長尾停頓。
 
 {{< alert warning >}}
-單機上微不足道的 `1%`，放進分散式系統裡，可能瞬間變成超過六成使用者的日常卡頓，所以看 p95、p99 也是非常重要的
+單機上微不足道的 `1%`，放進分散式系統裡，可能瞬間變成超過六成使用者的日常卡頓，所以看 p95、p99 的情況是必須的
 {{< /alert >}}
-
 
 測量延遲常用的 APM (Application Performance Monitoring) 工具：
 - 直接 Ping： 向伺服器發送資料包並測量往返時間(Round Trip Time RTT)
@@ -69,6 +68,9 @@ Method to Reduce Latency 降低延遲的方法:
 
 一個跨越全球的請求，傳輸資料所花費的時間，很容易超過處理資料所花費的時間，所以使用 CDN 將資料儲存在靠近使用者的位置，大部分時候比優化應用程式 code 更能有效降低延遲。
 {{< /alert >}}
+
+### 「一致性Consistency」 VS 「延遲Latency」
+分散式系統為了保持讀到的是同一份最新資料，要維持強 Consistency，那可能寫入時就必須確認**全部寫完**，才顯示成功，但都得等最慢的那台完成才行 ;  反過來，如果有一台寫完就立刻回覆成功，再在背景同步另外兩台，雖然 Latency 比較低，但可能在讀取時，剛好選到還沒同步完成節點，導致不一致。
 
 # Throughput 吞吐量
 
@@ -149,6 +151,3 @@ FanOut service 雖然有兩種模式 **Push Mode** 和**Pull Mode**，但在實�
 - [system design 03 - optimize latency](https://www.youtube.com/watch?v=wvohTg1IPsQ)
 
 - [系统设计面试 How to Design Twitter - System Design EP1 花花酱](https://www.youtube.com/watch?v=wqSnp49gGbg&list=PLS1xNNEa7rdzbw4bbuU0jTSFsgvRCfpqu&index=13)
-
-
-- [【System Design】從100人到百萬人，為什麼伺服器還沒滿載就先崩潰？](https://www.youtube.com/watch?v=x-JZ9uS_STc&list=PLI2yZSCtieJA&index=1&t=409s)
